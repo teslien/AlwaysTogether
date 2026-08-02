@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>LoveBoard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Auth screen -->
+  <section id="auth-screen" class="screen">
+    <div class="auth-panel">
+      <p class="brand">LoveBoard</p>
+      <p class="tagline">One canvas. Two hearts. Draw together in real time.</p>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="login">Log in</button>
+        <button type="button" class="tab" data-tab="register">Sign up</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        <label>Password<input type="password" name="password" required minlength="6" autocomplete="current-password" /></label>
+        <button type="submit" class="btn primary">Enter board</button>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <label>Name<input type="text" name="name" required maxlength="100" autocomplete="name" /></label>
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        <label>Password<input type="password" name="password" required minlength="6" autocomplete="new-password" /></label>
+        <button type="submit" class="btn primary">Create account</button>
+      </form>
+
+      <p id="auth-error" class="error" hidden></p>
+    </div>
+  </section>
+
+  <!-- Lobby: create or join -->
+  <section id="lobby-screen" class="screen hidden">
+    <div class="lobby-panel">
+      <header class="lobby-header">
+        <p class="brand small">LoveBoard</p>
+        <button type="button" id="logout-btn" class="btn ghost">Log out</button>
+      </header>
+      <h1>Hi, <span id="user-name">friend</span></h1>
+      <p class="subtitle">Create a shared board or join with your partner’s code.</p>
+
+      <div class="lobby-actions">
+        <button type="button" id="create-board-btn" class="btn primary">Create board</button>
+        <div class="join-row">
+          <input type="text" id="join-code" placeholder="LOVE-AB123" maxlength="32" aria-label="Board code" />
+          <button type="button" id="join-board-btn" class="btn secondary">Join</button>
+        </div>
+      </div>
+      <p id="lobby-error" class="error" hidden></p>
+    </div>
+  </section>
+
+  <!-- Board screen -->
+  <section id="board-screen" class="screen board-screen hidden">
+    <header class="board-bar">
+      <div class="board-top">
+        <div class="board-meta">
+          <p class="brand tiny">LoveBoard</p>
+          <p class="code-chip" id="board-code-label">—</p>
+          <button type="button" id="copy-code-btn" class="btn ghost tiny" title="Copy invite code">Copy</button>
+        </div>
+        <div class="board-actions">
+          <div class="presence">
+            <span id="online-dot" class="dot offline" aria-hidden="true"></span>
+            <span id="online-label">Connecting…</span>
+            <span id="drawing-hint" class="drawing-hint" hidden></span>
+          </div>
+          <button type="button" id="leave-board-btn" class="btn ghost">Leave</button>
+        </div>
+      </div>
+
+      <div class="mood-bar">
+        <div class="mood-mine">
+          <button type="button" id="mood-toggle" class="mood-toggle" aria-expanded="false" aria-haspopup="listbox">
+            <span id="my-mood-emoji" class="mood-emoji">💛</span>
+            <span id="my-mood-text" class="mood-text">How are you feeling?</span>
+          </button>
+          <div id="mood-menu" class="mood-menu hidden" role="listbox" aria-label="Choose your feeling">
+            <!-- filled by JS -->
+          </div>
+        </div>
+        <div id="partner-mood" class="mood-partner" hidden>
+          <span class="mood-partner-label">Partner</span>
+          <span id="partner-mood-emoji" class="mood-emoji">💛</span>
+          <span id="partner-mood-text" class="mood-text"></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="toolbar" aria-label="Drawing tools">
+        <div class="tool-group">
+          <button type="button" class="tool active" data-tool="pencil" title="Pencil" aria-label="Pencil">
+            <span class="icon-pencil" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="tool" data-tool="text" title="Handwriting" aria-label="Handwriting text">
+            <span class="icon-text" aria-hidden="true">Aa</span>
+          </button>
+          <button type="button" class="tool" data-tool="erase" title="Eraser" aria-label="Eraser">
+            <span class="icon-eraser" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="tool-group colors" id="color-palette" role="group" aria-label="Colors">
+          <button type="button" class="swatch active" data-color="#1a1a1a" style="--c:#1a1a1a" title="Ink"></button>
+          <button type="button" class="swatch" data-color="#c23b5e" style="--c:#c23b5e" title="Rose"></button>
+          <button type="button" class="swatch" data-color="#2f6f6a" style="--c:#2f6f6a" title="Teal"></button>
+          <button type="button" class="swatch" data-color="#3b5bdb" style="--c:#3b5bdb" title="Blue"></button>
+          <button type="button" class="swatch" data-color="#e8a838" style="--c:#e8a838" title="Gold"></button>
+          <button type="button" class="swatch" data-color="#ffffff" style="--c:#ffffff" title="White"></button>
+        </div>
+
+        <div class="tool-group sizes">
+          <label class="size-label">Size
+            <input type="range" id="brush-size" min="2" max="32" value="5" />
+          </label>
+          <span id="size-value">5</span>
+        </div>
+
+        <div class="tool-group actions">
+          <label class="tool file-tool" title="Add image or GIF" aria-label="Add image or GIF">
+            <span class="icon-image" aria-hidden="true"></span>
+            <input type="file" id="media-file-input" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+          </label>
+          <button type="button" id="clear-btn" class="btn danger">Clear</button>
+        </div>
+      </aside>
+
+      <div class="canvas-wrap">
+        <div class="canvas-stage">
+          <canvas id="board" width="800" height="600" aria-label="Shared drawing board"></canvas>
+          <div id="media-layer" class="media-layer" aria-hidden="true"></div>
+        </div>
+        <div id="text-composer" class="text-composer hidden" role="dialog" aria-label="Write on board">
+          <textarea
+            id="text-input"
+            rows="3"
+            maxlength="280"
+            placeholder="Write something… paste emoji too 💕"
+            autocomplete="off"
+          ></textarea>
+          <div class="text-composer-actions">
+            <button type="button" id="text-cancel-btn" class="btn ghost tiny">Cancel</button>
+            <button type="button" id="text-place-btn" class="btn primary tiny">Place</button>
+          </div>
+        </div>
+        <p class="paste-hint">Tip: paste an image or GIF (Ctrl/Cmd+V)</p>
+      </div>
+    </div>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
